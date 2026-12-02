@@ -96,6 +96,30 @@ static void t_filter(void)
     ok(worst < 120, w);
 }
 
+/* Clipper #44: a low track high-pass must return to silence before the idle
+ * track fast path switches to literal zero at the end of a release. */
+static void t_filter_release(void)
+{
+    djf_t f = {0};
+    tsvf_t c;
+    int32_t b[CTL], peak = 0;
+    uint32_t block, i;
+    char msg[120];
+
+    for (block = 0; block < 512; block++) {
+        djf_block(&f, 2, &c);                           /* displayed HP3% */
+        for (i = 0; i < CTL; i++)
+            b[i] = block < 64 ? ((block & 1) ? -12000 : 12000) : 0;
+        tflt_run(&f, &c, b, CTL, 0);
+        if (block >= 500)
+            for (i = 0; i < CTL; i++)
+                if (abs(b[i]) > peak)
+                    peak = abs(b[i]);
+    }
+    snprintf(msg, sizeof msg, "track HP3 release: residual before idle = %d internal units", (int)peak);
+    ok(peak <= 8, msg);
+}
+
 static void t_fm6(void)
 {
     track_t *t = &trk[0];
@@ -185,6 +209,7 @@ int main(void)
     trk[1].p[P_LYMODE] = LY_OFF;
     t_limiter();
     t_filter();
+    t_filter_release();
     t_fm6();
     t_arp();
     t_wheels();

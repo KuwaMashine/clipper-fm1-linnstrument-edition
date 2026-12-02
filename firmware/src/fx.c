@@ -1,5 +1,6 @@
 /* SPDX-License-Identifier: GPL-3.0-only
  * Copyright (C) 2026 Leo Kuroshita (@kurogedelic), Hügelton Instruments */
+/* DJ filter error feedback adapted from Stallion, Copyright (C) 2026 Eberon Limited (John Gorman). */
 /* Effects: per-track DIST insert, then sends into three shared buses (chorus, tempo delay, reverb).
  * Stereo dry mix; the chorus and the reverb come back in stereo, the delay in the middle. */
 #if CLIPPER_SYNTH                /* Clipper: the line at half the rate (22.05 kHz, its repeats are low-passed anyway):
@@ -700,6 +701,7 @@ typedef struct {
     int8_t mode;                                        /* -1 LP, 1 HP, 0 off */
     uint8_t seed;                                       /* (SLOOP 2.6) bit per channel: the LP's state from its next sample */
     int32_t z[4][2];                                    /* the SVF states, per channel */
+    int32_t remainder[4][2];                            /* Q13 fractions carried into the next state update */
 } djf_t;
 static djf_t djf, tflt[NTRK];
 
@@ -715,12 +717,14 @@ static int djf_block(djf_t *f, int32_t v, tsvf_t *c)
         f->mode = -1;
         f->cut = 127 << 8;
         memset(f->z, 0, sizeof f->z);
+        memset(f->remainder, 0, sizeof f->remainder);
         f->seed = 15;                                   /* (SLOOP 2.6) the low-pass starts where the signal is: from rest
                                                          * its output began at 0 under a sounding note (a click) */
     } else if (v > 0 && f->mode <= 0) {
         f->mode = 1;
         f->cut = 0;
         memset(f->z, 0, sizeof f->z);
+        memset(f->remainder, 0, sizeof f->remainder);
     }
     if (!f->mode)
         return 0;
@@ -738,6 +742,7 @@ static void djf_run(djf_t *f, const tsvf_t *c, int32_t *b, uint32_t n, uint32_t 
 {
     uint32_t i;
     int32_t *z = f->z[ch];
+    int32_t *remainder = f->remainder[ch];
     if ((f->seed >> ch) & 1u) {
         f->seed &= (uint8_t)~(1u << ch);
         if (f->mode < 0 && n) {
@@ -746,7 +751,17 @@ static void djf_run(djf_t *f, const tsvf_t *c, int32_t *b, uint32_t n, uint32_t 
         }
     }
     for (i = 0; i < n; i++) {
-        int32_t x = clamp(b[i], -140000, 140000), y = tsvf_lp(c, x, &z[0], &z[1]);
+        int32_t x = clamp(b[i], -140000, 140000);
+        int32_t delta = x - z[1];
+        /* Repeated downward rounding at low cutoffs leaves a DC step when the track goes idle. */
+        int32_t sum1 = c->a1 * z[0] + c->a2 * delta + remainder[0];
+        int32_t sum2 = c->a2 * z[0] + c->a3 * delta + remainder[1];
+        int32_t v1 = sum1 >> 13;
+        int32_t y = z[1] + (sum2 >> 13);
+        remainder[0] = (uint32_t)sum1 & 8191u;
+        remainder[1] = (uint32_t)sum2 & 8191u;
+        z[0] = clamp(2 * v1 - z[0], -150000, 150000);
+        z[1] = clamp(2 * y - z[1], -150000, 150000);
         b[i] = f->mode < 0 ? y : x - y;
     }
 }
