@@ -8,6 +8,17 @@ The build makes three files in `build/`:
 | `loader/ota.bin` | the update loader |
 | `felucca.fwsc` | the installable package (app + loader) |
 
+## Rebuild the public FX4 on Windows
+
+The release was built with the native JieLi pi32v2 toolchain 2.5.3, the AC79 SDK tag listed below, and the default eight-voice Clipper synth configuration. Set `JIELI_WINDOWS_BIN` to the folder containing `clang.exe`, `pi32v2-ld.exe`, `llvm-objdump.exe` and `llvm-objcopy.exe`. Set `AC79_SDK` to the root of the tagged SDK checkout. If you downloaded **FX4-corresponding-source.zip**, its `vendor/ac79` folder already contains the three verified SDK inputs and their licence and can be used as `AC79_SDK`. Python needs Pillow and NumPy to build. Regenerating the four factory instrument WAVs also requires SciPy. [M-VAVE's toolchain manifest](https://github.com/m-vave/fm1_open/blob/main/sdk/manifest.json)
+
+```powershell
+python tools/draw_icons.py --check
+python tools/build.py --sdk "$env:AC79_SDK"
+```
+
+The output is `build/felucca.fwsc`. Use the default build to retain the edition's `CLIPPER 1.3.1FX4` identifier. The device About screen includes the compilation date, so a build on a different date can have a different checksum.
+
 ## Windows (WSL)
 
 `INSTALL-CLIPPER.bat` (`INSTALL-CLIPPER.bat 12` or `16` for more voices) runs `build-clipper.ps1`:
@@ -67,8 +78,8 @@ Build options (environment, `0` or `1`; defaults in `firmware/src/felucca.c`):
 
 ## Samples
 
-The Clipper synth (`CLIPPER_SYNTH 1`, the default) has no built-in samples: SAMPLE and GRAIN
-play the four user slots sent from the editor, and the flash goes to synthesis. The CC0
+The Clipper synth (`CLIPPER_SYNTH 1`, the default) gives SAMPLE and GRAIN four synthesized
+factory sources (VOX, GLASS, PAD and AIR) and four user slots loaded from the editor. The CC0
 instrument and drum samples in `assets/samples-cc0/` (Versilian Studios VSCO-2 CE and VCSL,
 Sonic Pi for SCRCH: see `ATTRIBUTION.txt` there) are only built into the groovebox
 (`CLIPPER_SYNTH 0`, which the tests use).

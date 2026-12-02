@@ -2,6 +2,10 @@
 
 A community edition of Clipper 1.3.1 for the M-VAVE FM-1, tuned by ear on a LinnStrument over five-pin MIDI. FX4 gives small vertical slides a gentler timbre range, brings the hard-strike filter accent in progressively and lets short bass notes end cleanly. Tested on one FM-1 with the newer UC25HQ80 flash chip. [Original Clipper](https://github.com/isod89/clipper-fm1/releases/tag/v1.3.1)
 
+## Install FX4
+
+Download the ready-to-flash firmware for the **M-VAVE FM-1**. The installation guide covers identifying the unit, making a full backup, installing the package with M-Flasher and restoring your previous setup. [Download FX4 (.fwsc)](https://github.com/KuwaMashine/clipper-fm1-linnstrument-edition/releases/download/v1.3.1-fx4/clipper-fm1-linnstrument-fx4.fwsc) · [Installation and rollback](docs/install-fx4.md)
+
 ## Hear RUBBER before and after
 
 [Play the 3-second comparison](https://kuwamashine.github.io/clipper-fm1-linnstrument-edition/) · [Download the stereo WAV](https://raw.githubusercontent.com/KuwaMashine/clipper-fm1-linnstrument-edition/main/demo/rubber-fx2-fx4.wav)
@@ -36,6 +40,6 @@ Try **ANALOG → TAURUS** with soft, medium and firm strikes. Land at the front 
 
 ## Build and credits
 
-FX4 is a source release. The edition builds with Clipper’s toolchain and produces `build/felucca.fwsc`. Back up your own FM-1 with the Clipper editor before installing a build. [Build instructions](BUILDING.md) · [Upstream manual](README-upstream.md) · [Licensing and asset notices](LICENSING.md)
+The ready-to-flash package and its matching source are attached to the FX4 release. The public build uses Stallion’s redrawn parameter icons and carries its on-device credit. [FX4 release](https://github.com/KuwaMashine/clipper-fm1-linnstrument-edition/releases/tag/v1.3.1-fx4) · [Build instructions](BUILDING.md) · [Upstream manual](README-upstream.md) · [Licensing and asset notices](LICENSING.md)
 
-**Clipper** is by 3dSam (isod89). It grew out of SLOOP and builds on Felucca by Leo Kuroshita / Hügelton Instruments. **Stallion** is by John Gorman / Eberon Limited. This edition adapts Stallion’s track-filter rounding correction. The short mixer fade, LinnStrument tuning and factory-release changes are part of this fork. [Clipper](https://github.com/isod89/clipper-fm1) · [Stallion 1.1](https://github.com/EberonLtd/stallion-fm1/releases/tag/v1.1) · [Upstream note-release discussion](https://github.com/isod89/clipper-fm1/issues/44)
+**Clipper** is by 3dSam (isod89). It grew out of SLOOP and builds on Felucca by Leo Kuroshita / Hügelton Instruments. **Stallion** contributed the parameter icons and the track-filter rounding correction. Copyright (C) 2026 Eberon Limited (John Gorman). The short mixer fade, LinnStrument tuning and factory-release changes are part of this fork. [Clipper](https://github.com/isod89/clipper-fm1) · [Stallion 1.1](https://github.com/EberonLtd/stallion-fm1/releases/tag/v1.1) · [Upstream note-release discussion](https://github.com/isod89/clipper-fm1/issues/44)

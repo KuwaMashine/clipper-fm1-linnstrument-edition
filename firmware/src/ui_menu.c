@@ -118,26 +118,28 @@ UI_SMALL static void draw_menu(void)
             cv_rect(128, 22, 6, 6, TE_COL[3]), cv_rect(136, 16, 6, 12, TE_COL[2]);   /* the sails */
             cv_rect(144, 10, 6, 18, TE_COL[1]), cv_rect(152, 4, 6, 24, TE_COL[0]);
             cv_text(4, 36, &FONT_S, "SYNTH, FROM SLOOP + FELUCCA", C_AMB);
-            cv_text(4, 54, &FONT_S, FELUCCA_VERSION, C_HI);
-            cv_text(236 - text_w(&FONT_S, __DATE__), 54, &FONT_S, __DATE__, C_GRAY);   /* build date */
-            cv_text(cv_text(4, 72, &FONT_S, "LEO KUROSHITA", C_HI) + 8, 72, &FONT_S, "@KUROGEDELIC", C_AMB);
-            cv_text(4, 88, &FONT_S, "H\xDCGELTON INSTRUMENTS", C_HI);   /* Latin-1 U-umlaut */
-            cv_text(4, 104, &FONT_S, "HUGELTON.COM", C_AMB);
-            cv_text(4, 119, &FONT_S, "GPL-3.0, NO WARRANTY", C_HI);
+            cv_text(4, 52, &FONT_S, FELUCCA_VERSION, C_HI);
+            cv_text(236 - text_w(&FONT_S, __DATE__), 52, &FONT_S, __DATE__, C_GRAY);   /* build date */
+            cv_text(cv_text(4, 67, &FONT_S, "LEO KUROSHITA", C_HI) + 8, 67, &FONT_S, "@KUROGEDELIC", C_AMB);
+            cv_text(4, 81, &FONT_S, "H\xDCGELTON INSTRUMENTS", C_HI);   /* Latin-1 U-umlaut */
+            cv_text(4, 95, &FONT_S, "HUGELTON.COM", C_AMB);
+            cv_text(236 - text_w(&FONT_S, "TERMINUS (OFL)"), 95, &FONT_S, "TERMINUS (OFL)", C_DIM);
+            cv_text(4, 109, &FONT_S, "GPL-3.0, NO WARRANTY", C_HI);
 #if FELUCCA_CPU1                                    /* (the host tests include this file without cpu1.c) */
-            cv_text(236 - text_w(&FONT_S, cpu1_label()), 119, &FONT_S, cpu1_label(), C_AMB);   /* 2 CORES / 1 CORE */
+            cv_text(236 - text_w(&FONT_S, cpu1_label()), 109, &FONT_S, cpu1_label(), C_AMB);   /* 2 CORES / 1 CORE */
 #endif
-            cv_text(4, 132, &FONT_S, "GITHUB.COM/ISOD89/CLIPPER-FM1", C_AMB);   /* (the source of this firmware) */
-            cv_text(4, 146, &FONT_S, "FONT: TERMINUS (OFL)", C_DIM);
-#if CLIPPER_SYNTH                                            /* (no built-in samples: the DSP's sources) */
-            cv_text(4, 159, &FONT_S, "LADDER: ZAVALISHIN", C_DIM);
-            cv_text(4, 172, &FONT_S, "PLATE: DATTORRO", C_DIM);
+            cv_text(4, 123, &FONT_S, "GITHUB.COM/ISOD89/CLIPPER-FM1", C_AMB);
+#if CLIPPER_SYNTH
+            cv_text(4, 136, &FONT_S, "LADDER: ZAVALISHIN", C_DIM);
+            cv_text(4, 149, &FONT_S, "PLATE: DATTORRO", C_DIM);
 #else
-            cv_text(4, 159, &FONT_S, "SAMPLES: VERSILIAN (CC0)", C_DIM);
-            cv_text(4, 172, &FONT_S, "+ SONIC PI (CC0)", C_DIM);
+            cv_text(4, 136, &FONT_S, "SAMPLES: VERSILIAN (CC0)", C_DIM);
+            cv_text(4, 149, &FONT_S, "+ SONIC PI (CC0)", C_DIM);
 #endif
-            cv_text(4, 185, &FONT_S, "PHASE: CRISPYZEBRA (GPL)", C_DIM);
-            cv_text(4, 198, &FONT_S, "VOICE: REF. KLATTSCH (MIT)", C_DIM);
+            cv_text(4, 162, &FONT_S, "PHASE: CRISPYZEBRA (GPL)", C_DIM);
+            cv_text(4, 175, &FONT_S, "VOICE: REF. KLATTSCH (MIT)", C_DIM);
+            cv_text(4, 188, &FONT_S, "Copyright (C) 2026", C_HI);
+            cv_text(4, 202, &FONT_S, "Eberon Limited (John Gorman)", C_HI);
         } else {
             int32_t x = 2;
             for (i = 0; i < MS_COUNT; i++) {        /* the sections as tabs: this one lit (1.0: six, 4 apart: the

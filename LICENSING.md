@@ -1,4 +1,20 @@
-# Felucca licensing
+# Clipper FM-1 LinnStrument Edition licensing
+
+## What is in the public FX4 firmware
+
+Kuwa Mashine's public FX4 build of 2 December 2026 modifies Clipper 1.3.1 for LinnStrument, updates the factory releases and incorporates Stallion's parameter icons and track-filter correction. The ready-to-flash package contains the Clipper synth application, its update loader and three pinned JieLi SDK files. The firmware source is GPL-3.0-only with the notices below. The release includes a corresponding-source ZIP and a plain-text copy of the applicable licences. The hardware recordings on the release were made with the original FX4 artwork.
+
+| Compiled material | Source and terms |
+| --- | --- |
+| On-device parameter icons | The 86 icons in `assets/icons.png` are original drawings by Eberon Limited. `tools/draw_icons.py` is their editable source. Copyright (C) 2026 Eberon Limited (John Gorman). GPL-3.0-only with [attribution and trademark terms](LICENSES/Stallion-terms.md). The same credit applies to the track-filter correction adapted from Stallion. [Stallion asset manifest](https://github.com/EberonLtd/stallion-fm1/blob/20292d1e17546636cc0ccab847361cac5a2cbef9/assets/MANIFEST) |
+| Boot drawing, wavetables, FM6 factory sounds, synthesized drums and SAMPLE/GRAIN sources | Clipper's boot image is drawn from geometry in `tools/gen_logo.py`. The tables, patches and kits come from `tools/gen_wavetables.py`, `tools/gen_fm6_patches.py` and `tools/gen_drumkits.py`. The four instrument sources VOX, GLASS, PAD and AIR are synthesized by 3dSam's `tools/gen_clipper_sets.py`. The editable generators carry GPL-3.0-only notices. |
+| Device font | Terminus by Dimitar Toshkov Zhekov, [SIL Open Font License 1.1](assets/fonts/Terminus-LICENSE.txt). |
+| FM6 and physical models | The msfa FM synthesis core carries [Apache-2.0 and its porting notice](LICENSES/Apache-2.0-msfa.txt). The two physical-model implementations carry MIT notices for Electrosmith and Emilie Gillet in [phys_dsp.c](firmware/src/phys_dsp.c) and [phys_symp.c](firmware/src/phys_symp.c). |
+| SDK package inputs | JieLi AC79 SDK tag `AC79NN_SDK_V1.2.1_2023-12-13`, [Apache-2.0](LICENSES/JieLi-AC79.txt). The three inputs are `uboot.boot`, `cfg_tool.bin` and `cfg/eq_cfg_hw.bin`. Their SHA-256 values are pinned in [the build script](tools/build.py). [JieLi's tagged SDK](https://gitee.com/Jieli-Tech/fw-AC79_AIoT_SDK/tree/AC79NN_SDK_V1.2.1_2023-12-13) |
+
+The earlier FX4 build used Felucca's original icon art. The public package uses Stallion's independently drawn replacement. The Felucca panel photograph, Hügelton Sample Pack and optional groovebox or user sample banks are outside this hardware image. The historical Felucca terms below describe those upstream assets and continue to identify their rights holders.
+
+## Original Felucca licensing
 
 Felucca is free software. Its **code** is licensed under the GNU General Public License,
 version 3 only (`GPL-3.0-only`, full text in `LICENSE`). Its **assets** are not part of

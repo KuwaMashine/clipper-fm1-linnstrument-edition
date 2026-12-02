@@ -8,8 +8,9 @@
 Outputs in build/: felucca.bin (app), loader/ota.bin (update loader),
 felucca.fwsc (package). See BUILDING.md for the toolchain and the SDK.
 
-The JieLi toolchain is Linux x86-64 only. JIELI_TOOLCHAIN points at it; on
-macOS (or with JIELI_DOCKER=1) each tool runs in a linux/amd64 container.
+JIELI_TOOLCHAIN points at the Linux x86-64 toolchain. On macOS (or with
+JIELI_DOCKER=1) each tool runs in a linux/amd64 container. On Windows,
+JIELI_WINDOWS_BIN can point at the native JieLi toolchain's bin directory.
 """
 import argparse
 import hashlib
@@ -69,10 +70,15 @@ LAST_ERR = ""                       # what the last failed toolchain call said (
 
 def tc(tool, *args):
     """run a toolchain binary (pi32v2/bin/..., common/bin/...) with cwd SRC; paths relative to SRC"""
-    rel = [str(Path(a).resolve().relative_to(SRC)) if isinstance(a, Path) else a for a in args]
+    rel = [a.resolve().relative_to(SRC).as_posix() if isinstance(a, Path) else a for a in args]
     if tool == "cc":                # the toolchain's cc wrapper needs python3; call clang directly
         tool, rel = "pi32v2/bin/clang", ["-target", "pi32v2", *rel]
-    if use_docker():
+    windows_bin = os.environ.get("JIELI_WINDOWS_BIN")
+    if windows_bin and os.name == "nt":
+        names = {"pi32v2/bin/clang": "clang.exe", "pi32v2/bin/ld": "pi32v2-ld.exe",
+                 "common/bin/objdump": "llvm-objdump.exe", "common/bin/objcopy": "llvm-objcopy.exe"}
+        cmd = [str(Path(windows_bin) / names[tool]), *rel]
+    elif use_docker():
         cmd = ["docker", "run", "--rm", "--platform", "linux/amd64", "-v", f"{SRC}:/work",
                "-v", f"{toolchain()}:/opt/jieli:ro", "-w", "/work", DOCKER_IMAGE, f"/opt/jieli/{tool}", *rel]
     else:
