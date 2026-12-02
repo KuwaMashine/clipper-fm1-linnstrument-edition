@@ -4,8 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="dark light">
-  <meta name="description" content="Hear the end of the same low RUBBER note on an M-VAVE FM-1 before and after the LinnStrument Edition release changes.">
-  <title>RUBBER before and after · Clipper FM-1 LinnStrument Edition</title>
+  <meta name="description" content="Hear TAURUS legato on FX4 and FX5, and the RUBBER note ending on FX2 and FX4, recorded from an M-VAVE FM-1.">
+  <title>FM-1 hardware recordings · Clipper FM-1 LinnStrument Edition</title>
   <style>
     :root { color-scheme: light dark; font-family: "Atkinson Hyperlegible Next", system-ui, sans-serif; }
     body { max-width: 36rem; margin: 0 auto; padding: clamp(2rem, 9vw, 7rem) 1.25rem; line-height: 1.55; }
@@ -19,7 +19,8 @@
 <body>
   <main>
     <a href="https://github.com/KuwaMashine/clipper-fm1-linnstrument-edition">Clipper FM-1 LinnStrument Edition</a>
-    <h1>RUBBER before and after</h1>
+    <h1>Inside the FM-1 recordings</h1>
+    <section id="rubber" aria-labelledby="rubber-title"><h2 id="rubber-title">RUBBER · the note ending</h2>
     <p>Listen as each low note ends. The first plays on FX2 with the original short release. After a brief silence, FX4 plays the same note with the mixer fix and a 38 ms release.</p>
     <audio controls preload="metadata" aria-label="RUBBER release comparison, FX2 first and FX4 second">
       <source src="./rubber-fx2-fx4.wav" type="audio/wav">
@@ -27,6 +28,12 @@
     </audio>
     <p>Both takes use the same note, velocity and slide value, recorded from the FM-1 over USB. FX4 is about 1.5 dB louder during the held note.</p>
     <p><a href="./rubber-fx2-fx4.wav" download>Download stereo WAV</a> · <a href="https://github.com/KuwaMashine/clipper-fm1-linnstrument-edition#linnstrument-over-din">LinnStrument DIN setup</a></p>
+    </section>
+    <section id="taurus" aria-labelledby="taurus-title"><h2 id="taurus-title">TAURUS · the held octave</h2>
+    <p>Hold a soft low C, strike the octave hard and lift the upper finger. Listen to the low C that comes back. FX4 comes first, FX5 second. Both phrases use the same MIDI gesture on the same FM-1, at the recorded gain.</p>
+    <audio controls preload="metadata" aria-label="TAURUS held octave, FX4 first and FX5 second" src="./taurus-fx4-fx5.wav"><a href="./taurus-fx4-fx5.wav">Download the comparison</a></audio>
+    <p><a href="./taurus-fx4-fx5.wav" download>Download TAURUS WAV</a> · <a href="https://github.com/KuwaMashine/clipper-fm1-linnstrument-edition/blob/v1.3.1-fx5/docs/fx5-hardware-tests.md">Hardware test results</a></p></section>
+    <p><a href="https://github.com/KuwaMashine/clipper-fm1-linnstrument-edition/releases/tag/v1.3.1-fx5">Get the ready-to-flash FX5 release</a></p>
   </main>
 </body>
 </html>

@@ -1,8 +1,8 @@
 # Clipper FM-1 LinnStrument Edition licensing
 
-## What is in the public FX4 firmware
+## What is in the public FX5 firmware
 
-Kuwa Mashine's public FX4 build of 2 December 2026 modifies Clipper 1.3.1 for LinnStrument, updates the factory releases and incorporates Stallion's parameter icons and track-filter correction. The ready-to-flash package contains the Clipper synth application, its update loader and three pinned JieLi SDK files. The firmware source is GPL-3.0-only with the notices below. The release includes a corresponding-source ZIP and a plain-text copy of the applicable licences. The hardware recordings on the release were made with the original FX4 artwork.
+Kuwa Mashine's public FX5 build of 2 December 2026 modifies Clipper 1.3.1 for LinnStrument, updates the factory releases and incorporates Stallion's parameter icons and track-filter correction. The ready-to-flash package contains the Clipper synth application, its update loader and three pinned JieLi SDK files. The firmware source is GPL-3.0-only with the notices below. The release includes a corresponding-source ZIP and a plain-text copy of the applicable licences. FX5 adds the legato velocity and expression-channel change to the public FX4 code. It uses the same licensed assets. The TAURUS comparison and the FX5 DIN performance were recorded on the physical FM-1. The earlier RUBBER comparison uses the original local FX2 and FX4 builds.
 
 | Compiled material | Source and terms |
 | --- | --- |

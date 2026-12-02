@@ -8,16 +8,16 @@ The build makes three files in `build/`:
 | `loader/ota.bin` | the update loader |
 | `felucca.fwsc` | the installable package (app + loader) |
 
-## Rebuild the public FX4 on Windows
+## Rebuild the public FX5 on Windows
 
-The release was built with the native JieLi pi32v2 toolchain 2.5.3, the AC79 SDK tag listed below, and the default eight-voice Clipper synth configuration. Set `JIELI_WINDOWS_BIN` to the folder containing `clang.exe`, `pi32v2-ld.exe`, `llvm-objdump.exe` and `llvm-objcopy.exe`. Set `AC79_SDK` to the root of the tagged SDK checkout. If you downloaded **FX4-corresponding-source.zip**, its `vendor/ac79` folder already contains the three verified SDK inputs and their licence and can be used as `AC79_SDK`. Python needs Pillow and NumPy to build. Regenerating the four factory instrument WAVs also requires SciPy. [M-VAVE's toolchain manifest](https://github.com/m-vave/fm1_open/blob/main/sdk/manifest.json)
+The release was built with the native JieLi pi32v2 toolchain 2.5.3, the AC79 SDK tag listed below, and the default eight-voice Clipper synth configuration. Set `JIELI_WINDOWS_BIN` to the folder containing `clang.exe`, `pi32v2-ld.exe`, `llvm-objdump.exe` and `llvm-objcopy.exe`. Set `AC79_SDK` to the root of the tagged SDK checkout. If you downloaded **FX5-corresponding-source.zip**, its `vendor/ac79` folder already contains the three verified SDK inputs and their licence and can be used as `AC79_SDK`. Python needs Pillow and NumPy to build. Regenerating the four factory instrument WAVs also requires SciPy. [M-VAVE's toolchain manifest](https://github.com/m-vave/fm1_open/blob/main/sdk/manifest.json)
 
 ```powershell
 python tools/draw_icons.py --check
 python tools/build.py --sdk "$env:AC79_SDK"
 ```
 
-The output is `build/felucca.fwsc`. Use the default build to retain the edition's `CLIPPER 1.3.1FX4` identifier. The device About screen includes the compilation date, so a build on a different date can have a different checksum.
+The output is `build/felucca.fwsc`. Use the default build to retain the edition's `CLIPPER 1.3.1FX5` identifier. The device About screen includes the compilation date, so a build on a different date can have a different checksum.
 
 ## Windows (WSL)
 

@@ -1,14 +1,20 @@
 # Clipper FM-1 LinnStrument Edition
 
-A community edition of Clipper 1.3.1 for the M-VAVE FM-1, tuned by ear on a LinnStrument over five-pin MIDI. FX4 gives small vertical slides a gentler timbre range, brings the hard-strike filter accent in progressively and lets short bass notes end cleanly. Tested on one FM-1 with the newer UC25HQ80 flash chip. [Original Clipper](https://github.com/isod89/clipper-fm1/releases/tag/v1.3.1)
+A community edition of Clipper 1.3.1 for the M-VAVE FM-1, refined on a LinnStrument over five-pin MIDI. FX5 keeps the first strike’s velocity through a legato phrase. It also includes the gentler vertical slide, progressive hard-strike accent and the shorter-preset release changes from FX4.
 
-## Install FX4
+## Install FX5
 
-Download the ready-to-flash firmware for the **M-VAVE FM-1**. The installation guide covers identifying the unit, making a full backup, installing the package with M-Flasher and restoring your previous setup. [Download FX4 (.fwsc)](https://github.com/KuwaMashine/clipper-fm1-linnstrument-edition/releases/download/v1.3.1-fx4/clipper-fm1-linnstrument-fx4.fwsc) · [Installation and rollback](docs/install-fx4.md)
+Back up your FM-1’s whole flash in M-Flasher, then install the ready-to-flash package. This exact file was played and recorded on an FM-1 with a UC25HQ80 flash chip and stock bootloader. [Download FX5 (.fwsc)](https://github.com/KuwaMashine/clipper-fm1-linnstrument-edition/releases/download/v1.3.1-fx5/clipper-fm1-linnstrument-fx5.fwsc) · [Installation and rollback](docs/install-fx5.md) · [FX5 release and source](https://github.com/KuwaMashine/clipper-fm1-linnstrument-edition/releases/tag/v1.3.1-fx5)
+
+## Hear TAURUS before and after
+
+Hold a soft low C, add a hard octave, then lift the upper finger. Listen to the last part while the low C is still held. On FX4 it returns louder. On FX5 it returns at the first strike’s level. Lifting both fingers lets the next phrase start with its own velocity. Pitch, pressure and CC74 follow the active pad when you return to it.
+
+The first phrase is **FX4** and the second is **FX5**. Both are stereo USB recordings of the same FM-1 playing the same programmed gesture at the recorded gain. The difference in the returning TAURUS note between hard and soft upper strikes went from +11.78 dB to −0.02 dB. The physical LinnStrument check used five-pin DIN. [Play TAURUS](https://kuwamashine.github.io/clipper-fm1-linnstrument-edition/#taurus) · [Download WAV](https://github.com/KuwaMashine/clipper-fm1-linnstrument-edition/releases/download/v1.3.1-fx5/TAURUS-FX4-then-FX5.wav) · [Hardware and preset tests](docs/fx5-hardware-tests.md)
 
 ## Hear RUBBER before and after
 
-[Play the 3-second comparison](https://kuwamashine.github.io/clipper-fm1-linnstrument-edition/) · [Download the stereo WAV](https://raw.githubusercontent.com/KuwaMashine/clipper-fm1-linnstrument-edition/main/demo/rubber-fx2-fx4.wav)
+[Play the 3-second comparison](https://kuwamashine.github.io/clipper-fm1-linnstrument-edition/#rubber) · [Download the stereo WAV](https://raw.githubusercontent.com/KuwaMashine/clipper-fm1-linnstrument-edition/main/demo/rubber-fx2-fx4.wav)
 
 Listen to the end of each low note. **First is FX2**, the earlier local build with the factory release. **Second is FX4**, with the mixer repair and longer release. Both are direct USB recordings of the same FM-1 playing MIDI note 40 at velocity 123 and CC74 at 110. The takes retain their recorded levels. The second note is about 1.5 dB louder during sustain.
 
@@ -40,6 +46,6 @@ Try **ANALOG → TAURUS** with soft, medium and firm strikes. Land at the front 
 
 ## Build and credits
 
-The ready-to-flash package and its matching source are attached to the FX4 release. The public build uses Stallion’s redrawn parameter icons and carries its on-device credit. [FX4 release](https://github.com/KuwaMashine/clipper-fm1-linnstrument-edition/releases/tag/v1.3.1-fx4) · [Build instructions](BUILDING.md) · [Upstream manual](README-upstream.md) · [Licensing and asset notices](LICENSING.md)
+The ready-to-flash package and its matching source are attached to the FX5 release. The public build uses Stallion’s redrawn parameter icons and carries its on-device credit. [FX5 release](https://github.com/KuwaMashine/clipper-fm1-linnstrument-edition/releases/tag/v1.3.1-fx5) · [Build instructions](BUILDING.md) · [Upstream manual](README-upstream.md) · [Licensing and asset notices](LICENSING.md)
 
 **Clipper** is by 3dSam (isod89). It grew out of SLOOP and builds on Felucca by Leo Kuroshita / Hügelton Instruments. **Stallion** contributed the parameter icons and the track-filter rounding correction. Copyright (C) 2026 Eberon Limited (John Gorman). The short mixer fade, LinnStrument tuning and factory-release changes are part of this fork. [Clipper](https://github.com/isod89/clipper-fm1) · [Stallion 1.1](https://github.com/EberonLtd/stallion-fm1/releases/tag/v1.1) · [Upstream note-release discussion](https://github.com/isod89/clipper-fm1/issues/44)
