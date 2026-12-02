@@ -252,6 +252,12 @@ int main(void)
     t_filter_release();
     t_part_end(2, 8, 1);                                /* PHASE / CZ SYNBASS */
     t_part_end(0, 4, 0);                                /* ANALOG / ACID 303, track filter bypassed */
+    host_preset(&trk[0], ENGI_ACID, 2);
+    ok(trk[0].p[P_REL] == 50, "SQR ACID loads the auditioned factory release");
+    host_preset(&trk[0], ENGI_ACID, 4);
+    ok(trk[0].p[P_REL] == 50, "RUBBER loads the same release after a sound change");
+    ok(preset_release(&ENG_FM6, &ENG_FM6.presets[0]) == ENG_FM6.presets[0].env[3],
+       "FM6 uses its operator envelopes");
     t_part_end(ENGI_ACID, 4, 1);                        /* ACID / RUBBER */
     t_fm6();
     t_arp();

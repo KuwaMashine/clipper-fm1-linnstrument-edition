@@ -111,7 +111,7 @@ static void host_preset_req(track_t *t, uint32_t e, uint32_t pi)
     t->p[P_ATK] = p->env[0];
     t->p[P_DEC] = p->env[1];
     t->p[P_SUS] = p->env[2];
-    t->p[P_REL] = p->env[3];
+    t->p[P_REL] = preset_release(ENGINES[e], p);
     t->p[P_ED_FLT] = p->fenv;
     t->p[P_ED_FX] = preset_trim(e, pi % ENGINES[e]->npresets);
     t->p[P_VOICE] = p->mono ? V_LEGATO : V_POLY;
@@ -817,7 +817,7 @@ int main(int argc, char **argv)
         const preset_t *p = &ENGINES[eng]->presets[preset % ENGINES[eng]->npresets];
         for (i = 0; i < 8; i++) inst.p[P_E0 + i] = p->e[i];
         inst.p[P_ATK] = p->env[0]; inst.p[P_DEC] = p->env[1];
-        inst.p[P_SUS] = p->env[2]; inst.p[P_REL] = p->env[3]; inst.p[P_ED_FLT] = p->fenv;
+        inst.p[P_SUS] = p->env[2]; inst.p[P_REL] = preset_release(ENGINES[eng], p); inst.p[P_ED_FLT] = p->fenv;
         preset_extras(inst.p, p);
     }
     fm6_track_loaded(&inst);                            /* FM6: the preset's patch */

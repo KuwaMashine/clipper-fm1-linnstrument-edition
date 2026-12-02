@@ -6,7 +6,7 @@
 #define UI_SMALL                                   /* (gfx.c: minsize on the device; a test alone: nothing) */
 #endif
 #ifndef FELUCCA_VERSION
-#define FELUCCA_VERSION "CLIPPER 1.3.1FX3"  /* finish a part's residual audio before idling */
+#define FELUCCA_VERSION "CLIPPER 1.3.1FX4"  /* gentler key-up on short sustained factory sounds */
 #endif
 static void project_save(uint32_t slot);
 static void arrangement_save(void);
@@ -557,7 +557,7 @@ UI_SMALL static void apply_preset_to(track_t *t, uint32_t pi)
     t->p[P_ATK] = e->presets[pi].env[0];
     t->p[P_DEC] = e->presets[pi].env[1];
     t->p[P_SUS] = e->presets[pi].env[2];
-    t->p[P_REL] = e->presets[pi].env[3];
+    t->p[P_REL] = preset_release(e, &e->presets[pi]);
     t->p[P_ED_FLT] = e->presets[pi].fenv;
     t->p[P_ED_FX] = preset_trim(t->eng_req % NENGINES, pi);  /* level-matched (tools/level_presets.py) */
     t->p[P_VOICE] = e->presets[pi].mono ? V_LEGATO : V_POLY;   /* mono presets keep the legato feel */

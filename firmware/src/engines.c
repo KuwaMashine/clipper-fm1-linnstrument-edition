@@ -145,6 +145,23 @@ static int32_t wt_wanted(void)
 _Static_assert(ENGI_FM6 == 9u, "ENGINES[ENGI_FM6] is FM6");
 _Static_assert(ENGI_GRAIN == 8u && ENGI_PHYS == 10u && ENGI_NOISE == 11u && ENGI_HYBRID == 12u && ENGI_SLICE == 13u, "ENGINES[] order");
 
+/* Only the factory loader uses this default. The envelope controls and saved sounds
+ * retain their full range. Short gates on a sustained bass can otherwise fade in
+ * less than a single cycle. Operator envelopes and user wavetable slots have
+ * their own source or timing. */
+static uint8_t preset_release(const engine_t *engine, const preset_t *preset)
+{
+    uint8_t release = preset->env[3];
+#if CLIPPER_SYNTH
+    if (release < CLIPPER_GATE_RELEASE && preset->env[2] && !engine->ownenv &&
+        !(engine == &ENG_WAVE && preset->e[0] >= WT_NFACTORY))
+        return CLIPPER_GATE_RELEASE;
+#else
+    (void)engine;
+#endif
+    return release;
+}
+
 /* every factory sound as loud as the others: a level trim per preset, 1/2 dB, measured on a phrase
  * that fits the sound (tools/level_presets.py writes preset_trim.h); a track keeps it in P_ED_FX */
 #include "preset_trim.h"

@@ -270,6 +270,8 @@ typedef struct {
     int8_t x[8];                 /* more of the patch: up to 4 (track parameter id + 1, value) pairs, 0 = none
                                   * (glide, pitch / LFO modulation, voice mode...: preset_extras) */
 } preset_t;
+/* Factory envelope auditioned on SQR ACID: about 38 ms to -40 dB. */
+#define CLIPPER_GATE_RELEASE 50
 #define FX(d, c, dl, r) .fx = {(d) + 1, (c) + 1, (dl) + 1, (r) + 1}
 #define ARP(m, rt, o, g) .arp = {(m) + 1, (rt) + 1, (o) + 1, (g) + 1}
 #define PAT(n) .pat = (n)
