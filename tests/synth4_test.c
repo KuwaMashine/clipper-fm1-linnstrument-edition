@@ -337,7 +337,9 @@ static void t_mpe(void)
     midi(0x92, 48, 100), run(200), a = bright(2048, 2048), midi(0x82, 48, 0), quiet();
     midi(0x91, 48, 100), run(200), b = bright(2048, 2048), midi(0x81, 48, 0), quiet();
     snprintf(w, sizeof w, "MPE: CC 74 on channel 2 (SLIDE) opens its note's filter (%.3f vs %.3f); TFLT untouched", b, a);
-    ok(b > a * 1.5 && t->p[P_TFLT] == 0, w);
+    /* At 35% travel the member still brightens measurably on this low-cutoff
+     * patch, without the former full-depth leap. The other member stays neutral. */
+    ok(b > a * 1.025 && b < a * 1.35 && t->p[P_TFLT] == 0, w);
     slot(t, 0, MS_SLIDE, MT_PITCH, 30);
     analog(3, 127);
     slot(t, 0, MS_SLIDE, MT_PITCH, 30);

@@ -63,6 +63,7 @@ static const uint8_t MPE_RANGE[MPE_MODES] = {0, 48, 2, 12, 24, 96};
 static int16_t mpe_bend[16];                            /* per channel: Q15, as part_ctl's */
 static uint8_t mpe_press[16];                           /* 0..127 */
 static int8_t mpe_slide[16];                            /* CC 74 - 64: 0 at rest */
+#define MPE_SLIDE_DEPTH_PCT 35                          /* LinnStrument: keep small vertical gestures playable */
 static uint8_t mpe_cur_ch;                              /* the channel of the note being started (seq.c), 0 = none */
 static void mpe_reset(void)
 {
@@ -1425,7 +1426,7 @@ static uint32_t track_render(track_t *t, int32_t *out, uint32_t n)
                 sv[MS_KEY] = clamp(((int32_t)v->note - 60) * 512, -32768, 32767);
                 sv[MS_AT] = (int32_t)(v->pat > catr ? v->pat : catr) * 258;
                 sv[MS_RAND] = v->rnd;
-                sv[MS_SLIDE] = mpe ? mpe_slide[v->ch & 15u] * 512 : 0;
+                sv[MS_SLIDE] = mpe ? mpe_slide[v->ch & 15u] * (512 * MPE_SLIDE_DEPTH_PCT / 100) : 0;
                 if (p[P_L2MODE] == L2_KEY) {            /* LFO 2 KEY: the note's own, from its start */
                     uint32_t old = v->l2ph;
                     sv[MS_LFO2] = 0;
@@ -1538,7 +1539,15 @@ static uint32_t track_render(track_t *t, int32_t *out, uint32_t n)
                 m.inc += (uint32_t)((int32_t)(m.inc >> 12) * m.fine);
         }
         m.cutoff = ((lfo * p[P_LD_FLT]) >> 7) + ((m.envq15 * p[P_ED_FLT]) >> 7);
-        if (v->vel > 110)                               /* accent opens the filter with the env */
+#if CLIPPER_SYNTH
+        /* On an expressive pad, ease into the filter accent over the upper quarter
+         * of the strike range. Full velocity reaches the original accent depth. */
+        if (mpe) {
+            if (v->vel > 95)
+                m.cutoff += (m.envq15 * 24 * (v->vel - 95)) >> 12;
+        } else
+#endif
+        if (v->vel > 110)                               /* panel, sequencer and ordinary MIDI accents */
             m.cutoff += (m.envq15 * 24) >> 7;
         m.shape = (64 << 8) + ((lfo * p[P_LD_SHP]) >> 7) + ((m.envq15 * p[P_ED_SHP]) >> 7);
 #if CLIPPER_SYNTH
@@ -1569,7 +1578,7 @@ static uint32_t track_render(track_t *t, int32_t *out, uint32_t n)
             if (mshp)
                 m.shape = clamp(m.shape + clamp(mshp, -32767, 32767), 0, 127 << 8);
             if (mpe && !(mx.srcs & (1u << MS_SLIDE)))  /* MPE: SLIDE to the cutoff when no slot takes it */
-                m.cutoff += mpe_slide[v->ch & 15u] * 200;   /* (+-64: about +-3 octaves) */
+                m.cutoff += mpe_slide[v->ch & 15u] * (200 * MPE_SLIDE_DEPTH_PCT / 100);
         }
         if (medm && split) {                            /* (0.7) after the wait: they write the part's values */
             uint32_t k;
