@@ -75,6 +75,8 @@ static void mpe_reset(void)
     }
     mpe_cur_ch = 0;
 }
+#else
+#define mpe_cur_ch 0u
 #endif
 
 static void track_lfo_tick(track_t *t)
@@ -316,7 +318,7 @@ static void glide_set(track_t *t, voice_t *v, int glide)
 #define VP_OFF 2u
 #define VP_GLIDE 4u
 #define VP_UNI 8u   /* (after Clipper 1.2) an extra UNISON voice: its start spread (unison_spread) */
-static void voice_start(track_t *t, voice_t *v, uint32_t note, uint32_t vel, int glide)
+static void voice_start(track_t *t, voice_t *v, uint32_t note, uint32_t vel, int glide, uint8_t channel)
 {
     const engine_t *e = ENGINES[t->engine];
     int sounding = v->active && v->stage != 0;
@@ -326,6 +328,7 @@ static void voice_start(track_t *t, voice_t *v, uint32_t note, uint32_t vel, int
         v->note = (uint8_t)note;                        /* (the same note again finds it: voice_alloc) */
         v->pend_note = (uint8_t)note;
         v->pend_vel = (uint8_t)vel;
+        v->pend_ch = channel;
         v->pend = (uint8_t)(VP_ON | (glide ? VP_GLIDE : 0u));
         v->gate = 0;
         v->sus = 0;
@@ -364,7 +367,7 @@ static void voice_start(track_t *t, voice_t *v, uint32_t note, uint32_t vel, int
         seed = seed * 1664525u + 1013904223u;
         v->l2rnd = (int16_t)(seed >> 16);
         v->l3rnd = v->l2rnd;
-        v->ch = mpe_cur_ch;
+        v->ch = channel;
     }
 #endif
     e->note_on(t, v);
@@ -454,9 +457,12 @@ static void unison_spread(track_t *t, voice_t *v, uint32_t r)
 
 /* MONO / LEGATO / UNISON: one note on one voice (eight for UNISON, or the
  * engine's voice cap, spread by DETUNE over the same width) */
-static void mono_play(track_t *t, uint32_t note, uint32_t vel, int retrig, int glide)
+static void mono_play(track_t *t, const mono_key_t *key, uint32_t vel, int retrig, int glide)
 {
     uint32_t mode = voice_mode(t), nv = mode == V_UNISON ? trk_nvoice(t) : 1u, i;
+    uint32_t note = key->note;
+    if (mode == V_LEGATO)
+        vel = t->legato_velocity;
     for (i = 0; i < nv; i++) {
         voice_t *v = &t->v[i];
         int32_t k = 2 * (int32_t)i - (int32_t)(nv - 1u);   /* -7 .. 7 */
@@ -468,7 +474,7 @@ static void mono_play(track_t *t, uint32_t note, uint32_t vel, int retrig, int g
             if ((!v->active || v->stage == 4u) && !voice_room(t, i > 0))
                 continue;                                   /* no room for this extra UNISON voice */
             /* level: about the same sum for 8 or 4 voices at random phases */
-            voice_start(t, v, note, nv >= NVOICE ? vel * 36u / 100u : nv > 1u ? vel / 2u : vel, glide);
+            voice_start(t, v, note, nv >= NVOICE ? vel * 36u / 100u : nv > 1u ? vel / 2u : vel, glide, key->channel);
             if (nv > 1u && i && !was_sounding) {   /* random start phases (SAMPLE: its start; not SLICE): */
                 static uint32_t seed = 0x1234567u;          /* in phase they stack, evenly spread they cancel */
                 seed = seed * 1664525u + 1013904223u;
@@ -478,10 +484,10 @@ static void mono_play(track_t *t, uint32_t note, uint32_t vel, int retrig, int g
         } else {                                            /* legato: new pitch, same envelope */
             v->note = (uint8_t)note;
 #if CLIPPER_SYNTH
-            v->ch = mpe_cur_ch;                             /* (MPE: the new note's channel) */
+            v->ch = key->channel;                           /* expression follows the pad now sounding, including on return */
 #endif
             v->pitch16 = (int32_t)note * 16;
-            if (vel > v->vel && nv == 1u)
+            if (mode == V_LEGATO || (vel > v->vel && nv == 1u))
                 v->vel = (uint8_t)vel;
             glide_set(t, v, glide);
         }
@@ -489,27 +495,27 @@ static void mono_play(track_t *t, uint32_t note, uint32_t vel, int retrig, int g
     t->mono_note = (uint8_t)note;
 }
 
-/* the note the mono stack asks for (PRIO: LAST / LOW / HIGH), 0 = none */
-static uint32_t mono_pick(const track_t *t)
+/* Winning held key for PRIO LAST / LOW / HIGH, including its expression channel. */
+static const mono_key_t *mono_pick(const track_t *t)
 {
-    uint32_t i, n;
+    uint32_t i;
+    const mono_key_t *key;
     if (!t->nmono)
         return 0;
-    n = t->mono_stack[t->nmono - 1u];
+    key = &t->mono_stack[t->nmono - 1u];
     for (i = 0; i < t->nmono; i++) {
-        if (t->p[P_PRIO] == 1 && t->mono_stack[i] < n)
-            n = t->mono_stack[i];
-        if (t->p[P_PRIO] == 2 && t->mono_stack[i] > n)
-            n = t->mono_stack[i];
+        if ((t->p[P_PRIO] == 1 && t->mono_stack[i].note < key->note) ||
+            (t->p[P_PRIO] == 2 && t->mono_stack[i].note > key->note))
+            key = &t->mono_stack[i];
     }
-    return n;
+    return key;
 }
 
 static void mono_remove(track_t *t, uint32_t note)
 {
     uint32_t j, k = 0;
     for (j = 0; j < t->nmono; j++)
-        if (t->mono_stack[j] != note)
+        if (t->mono_stack[j].note != note)
             t->mono_stack[k++] = t->mono_stack[j];
     t->nmono = (uint8_t)k;
 }
@@ -570,7 +576,7 @@ static void puni_on(track_t *t, uint32_t note, uint32_t vel)
         int was = v->active && v->stage != 0;
         int32_t s = n > 1u ? (2 * (int32_t)j - (int32_t)(n - 1u)) * 7 : 0;   /* -7 .. 7 (x (n - 1)) */
         v->fine = n > 1u ? s * t->p[P_DETUNE] * 56 / (889 * (int32_t)(n - 1u)) : 0;
-        voice_start(t, v, note, n >= 4u ? vel / 2u : n > 1u ? vel * 70u / 100u : vel, t->p[P_GLIDE] != 0);
+        voice_start(t, v, note, n >= 4u ? vel / 2u : n > 1u ? vel * 70u / 100u : vel, t->p[P_GLIDE] != 0, mpe_cur_ch);
         if (j && !was) {                                /* random start phases (in phase they stack) */
             seed = seed * 1664525u + 1013904223u;
             unison_spread(t, v, seed);
@@ -632,17 +638,20 @@ static void trk_note_on1(track_t *t, uint32_t note, uint32_t vel)
 #endif
         v = voice_alloc(t, note);
         v->fine = 0;
-        voice_start(t, v, note, vel, t->p[P_GLIDE] != 0);
+        voice_start(t, v, note, vel, t->p[P_GLIDE] != 0, mpe_cur_ch);
         return;
     }
     {
-        uint32_t sounding = t->mono_note && t->v[0].active && t->v[0].gate, want;
+        uint32_t sounding = t->nmono && t->v[0].active && t->v[0].gate;
+        const mono_key_t *want;
+        if (!t->nmono)
+            t->legato_velocity = (uint8_t)vel;
         mono_remove(t, note);
         if (t->nmono >= 8u)
-            mono_remove(t, t->mono_stack[0]);
-        t->mono_stack[t->nmono++] = (uint8_t)note;
+            mono_remove(t, t->mono_stack[0].note);
+        t->mono_stack[t->nmono++] = (mono_key_t){(uint8_t)note, mpe_cur_ch};
         want = mono_pick(t);
-        if (sounding && want == t->mono_note)
+        if (sounding && want->note == t->mono_note)
             return;                                     /* LOW / HIGH priority: this key does not win */
         if (mode == V_MONO)                             /* MONO: always retrigger, glide when GLIDE is set */
             mono_play(t, want, vel, 1, t->p[P_GLIDE] != 0 || t->slide_glide);
@@ -680,7 +689,7 @@ static void trk_note_off1(track_t *t, uint32_t note)
     if (!voice_poly((int)mode)) {
         uint32_t nv = mode == V_UNISON ? trk_nvoice(t) : 1u;
         if (t->mono_note == note) {
-            uint32_t next = mono_pick(t);
+            const mono_key_t *next = mono_pick(t);
             if (next) {                                 /* fall back to a held note, legato */
                 mono_play(t, next, t->v[0].vel, 0, t->p[P_GLIDE] != 0);
             } else {
@@ -1376,7 +1385,7 @@ static uint32_t track_render(track_t *t, int32_t *out, uint32_t n)
             uint32_t pf = v->pend;
             v->pend = 0;
             if (voice_room(t, 0)) {                     /* (it was not counted while fading: within the budget) */
-                voice_start(t, v, v->pend_note, v->pend_vel, (pf & VP_GLIDE) != 0);
+                voice_start(t, v, v->pend_note, v->pend_vel, (pf & VP_GLIDE) != 0, v->pend_ch);
                 if (pf & VP_UNI) {                      /* (after Clipper 1.2) UNISON: not in phase with the others */
                     static uint32_t seed = 0x13579BDu;
                     seed = seed * 1664525u + 1013904223u;

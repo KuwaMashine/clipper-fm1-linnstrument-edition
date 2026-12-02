@@ -6,7 +6,7 @@
 #define UI_SMALL                                   /* (gfx.c: minsize on the device; a test alone: nothing) */
 #endif
 #ifndef FELUCCA_VERSION
-#define FELUCCA_VERSION "CLIPPER 1.3.1FX4"  /* gentler key-up on short sustained factory sounds */
+#define FELUCCA_VERSION "CLIPPER 1.3.1FX5"  /* legato keeps its first strike and the sounding pad's expression */
 #endif
 static void project_save(uint32_t slot);
 static void arrangement_save(void);

@@ -223,7 +223,7 @@ typedef struct {
     uint8_t pitch_frac;          /* the glide between 1/16 semitones: pitch_cur + pitch_frac / 256 */
     uint8_t pend;                /* (SLOOP 2.8.3) VP_*: a sample's note waiting for its voice's fade (voice.c voice_start) */
     int16_t penv;                /* the pitch envelope (ENV > PIT): Q15, a fast fall from the note's start */
-    uint8_t pend_note, pend_vel; /* (SLOOP 2.8.3) that note (in the padding: voice_t keeps its size) */
+    uint8_t pend_note, pend_vel, pend_ch; /* the new note and its input channel while a sample fades */
     int32_t env;                 /* Q24 */
     int32_t env_out;             /* last control-rate amplitude, Q15 */
     int32_t pitch16, pitch_cur;  /* 1/16 semitone, with glide */
@@ -352,6 +352,10 @@ typedef struct {                 /* a lock: on step `step` the track's p[param] 
 /* a step's condition (SLOOP 2.4 fill, GLO + key 9 / 10): plays always, only during a fill, never during one */
 enum { FC_NORM, FC_FILL, FC_NOFILL };     /* (3: as FC_NORM) */
 
+typedef struct {
+    uint8_t note, channel;
+} mono_key_t;
+
 typedef struct track {
     int16_t p[P_COUNT];
     uint8_t engine, preset;      /* engine: what the audio ISR renders */
@@ -431,8 +435,9 @@ typedef struct track {
     uint8_t rh_offn, rh_off[4];  /* (2.7.1) the ones let go since the hold's last NOTE step (they end there) */
     uint32_t pass;               /* loops played since PLAY (a recording pass: one undo) */
     /* mono */
-    uint8_t mono_stack[8];
+    mono_key_t mono_stack[8];
     uint8_t nmono;
+    uint8_t legato_velocity;     /* first strike of this group of held keys */
     uint8_t mono_note;           /* note the MONO / LEGATO / UNISON voice(s) play, 0 = none */
     uint8_t rr;                  /* POLY ROTATE: next voice to try */
     /* mix runtime */

@@ -360,6 +360,68 @@ static void t_mpe(void)
     midi(0x82, 57, 0), bend(1, 8192), quiet();
 }
 
+static void t_legato_velocity(void)
+{
+    track_t *t = &trk[0];
+    uint32_t e, pi, total = 0, legato = 0, failures = 0;
+    char summary[120];
+    analog(3, 127);
+    mpe_mode = 1;
+    mpe_reset();
+    t->p[P_VOICE] = V_LEGATO;
+    t->p[P_PRIO] = 0;
+    midi(0x91, 48, 44), run(8);
+    midi(0x92, 60, 124), run(8);
+    ok(t->v[0].note == 60 && t->v[0].vel == 44 && t->v[0].ch == 2,
+       "LEGATO: a hard octave takes pitch and expression, keeping the first strike");
+    midi(0x82, 60, 0), run(8);
+    ok(t->v[0].note == 48 && t->v[0].vel == 44 && t->v[0].ch == 1,
+       "LEGATO: lifting the octave returns to the held pad's level and member channel");
+    midi(0x92, 60, 18), run(8);
+    midi(0x81, 48, 0), run(8);
+    ok(t->v[0].note == 60 && t->v[0].vel == 44 && t->v[0].ch == 2,
+       "LEGATO: lifting the first finger early keeps its strike until the phrase ends");
+    midi(0x82, 60, 0), run(8);
+    midi(0x92, 60, 112), run(8);
+    ok(t->v[0].vel == 112 && t->v[0].ch == 2, "LEGATO: a detached note takes its own velocity");
+    midi(0x82, 60, 0), run(8);
+    t->p[P_VOICE] = V_MONO;
+    midi(0x91, 48, 44), run(8);
+    midi(0x92, 60, 124), run(8);
+    ok(t->v[0].vel == 124, "MONO: overlapping attacks still retrigger at their own velocity");
+    midi(0x82, 60, 0), midi(0x81, 48, 0), run(8);
+    mpe_mode = 0;
+    mpe_reset();
+    quiet();
+
+    for (e = 0; e < NENGINES; e++) {
+        for (pi = 0; pi < ENGINES[e]->npresets; pi++) {
+            int failed;
+            total++;
+            memset(t, 0, sizeof *t);
+            host_tracks_init();
+            host_preset(t, e, pi);
+            if (voice_mode(t) != V_LEGATO)
+                continue;
+            legato++;
+            trk_note_on1(t, 48, 44);
+            trk_note_on1(t, 60, 124);
+            failed = t->v[0].vel != 44;
+            trk_note_off1(t, 60);
+            failed |= t->v[0].vel != 44 || t->v[0].note != 48 || !t->v[0].gate;
+            if (failed) {
+                printf("LEGATO preset failure: %s / %s, returned pitch %u, velocity %u, gate %u\n",
+                       ENGINES[e]->name, ENGINES[e]->presets[pi].name, t->v[0].note, t->v[0].vel, t->v[0].gate);
+                failures++;
+            }
+            trk_note_off1(t, 48);
+        }
+    }
+    snprintf(summary, sizeof summary, "factory bank: %u LEGATO presets out of %u keep the first strike", legato, total);
+    ok(legato > 0 && !failures, summary);
+    quiet();
+}
+
 static project_t pj;
 /* a value for track j's parameter k of LFO 2 / ENV 2 / the matrix, in its range */
 static int16_t xval(uint32_t j, uint32_t k)
@@ -583,6 +645,7 @@ int main(void)
     trk[1].p[P_LYMODE] = LY_OFF;
     t_matrix();
     t_mpe();
+    t_legato_velocity();
     t_project();
     t_fun6();
     t_userbank();
