@@ -120,6 +120,46 @@ static void t_filter_release(void)
     ok(peak <= 8, msg);
 }
 
+/* Test the actual part mixer switching to silence, including the insert and
+ * the track gain. Running a copy of the filter on zeroes misses this boundary. */
+static void t_part_end(uint32_t engine, uint32_t preset, int filter)
+{
+    track_t *t = &trk[0];
+    uint32_t block, i, quiet_blocks = 0;
+    int32_t peak = 0, last = 0;
+    char msg[128];
+    memset(t, 0, sizeof *t);
+    memset(&tflt[0], 0, sizeof tflt[0]);
+    host_tracks_init();
+    host_preset(t, engine, preset);
+    t->p[P_LEVEL] = 92;
+    t->p[P_TFLT] = filter;
+    for (block = 0; block < 2000; block++) {
+        if (block == 400)
+            input_on(t, 60, 90);
+        if (block == 1240)
+            input_off(t, 60);
+        memset(mix_l, 0, sizeof mix_l);
+        memset(mix_r, 0, sizeof mix_r);
+        mix_part(t, CTL);
+        int32_t block_peak = 0;
+        for (i = 0; i < CTL; i++)
+            if (abs(mix_l[i]) > block_peak)
+                block_peak = abs(mix_l[i]);
+        if (block_peak) {
+            last = mix_l[CTL - 1u];
+            quiet_blocks = 0;
+            if (block_peak > peak)
+                peak = block_peak;
+        } else {
+            quiet_blocks++;
+        }
+    }
+    snprintf(msg, sizeof msg, "%s FILT %d: last dry sample %d before silence", ENGINES[engine]->presets[preset].name,
+             filter, (int)last);
+    ok(peak > 100 && quiet_blocks > 10u && abs(last) <= 3, msg);
+}
+
 static void t_fm6(void)
 {
     track_t *t = &trk[0];
@@ -210,6 +250,9 @@ int main(void)
     t_limiter();
     t_filter();
     t_filter_release();
+    t_part_end(2, 8, 1);                                /* PHASE / CZ SYNBASS */
+    t_part_end(0, 4, 0);                                /* ANALOG / ACID 303, track filter bypassed */
+    t_part_end(ENGI_ACID, 4, 1);                        /* ACID / RUBBER */
     t_fm6();
     t_arp();
     t_wheels();

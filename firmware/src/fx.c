@@ -1211,6 +1211,12 @@ static void mix_part1(track_t *t, uint32_t n)
     uint32_t i, fresh = !t->tail;                       /* (0.9) the part was silent: a change takes effect at once */
     int32_t g0 = 32767 - t->att, g1 = gain_next(t);
 #if CLIPPER_SYNTH
+    /* Once the voice and insert tails finish, the track filter or drive can still
+     * have a nonzero output. Render eight more blocks (5.8 ms) and fade the part
+     * and its sends along a half cosine before switching to the idle path. */
+    static const uint16_t drain_gain[] = {0, 10, 37, 79, 128, 177, 219, 246, 256};
+    uint32_t full = sizeof drain_gain / sizeof drain_gain[0] - 1u;
+    uint32_t left = full;
     int32_t fmw = clamp(t->p[P_FMODEL], FM_SVF, FM_LAST);
     if (part_pending(t, fmw)) {                         /* (0.9) a change that would crack the sound: the duck first */
         if (fresh)
@@ -1233,14 +1239,23 @@ static void mix_part1(track_t *t, uint32_t n)
              !slicer_busy(t) &&
              !(t->ins_run && t->ins_res > 16u && t->ins_xt < 255u && ++t->ins_xt)) {   /* (the INSERT's DC blocker
                                                          * run out first, up to 255 blocks more: no step) */
-        if (t->ins_run && !t->p[P_ITYPE])
-            ins_rest(t);                                /* TYPE OFF while silent: no fade-out left for the next note */
-        jc_idle(t);                                     /* (0.8: the JUNO chorus the same) */
-        part_apply(t, fmw);                             /* (0.9: silent: every change at once) */
-        t->dk_phase = 0, t->dk_pos = 0;
-        slicer_track(t, 0, n);
-        return;
+        if (!t->drain_left) {
+            if (t->ins_run && !t->p[P_ITYPE])
+                ins_rest(t);                            /* TYPE OFF while silent: no fade-out left for the next note */
+            jc_idle(t);
+            part_apply(t, fmw);
+            t->dk_phase = 0, t->dk_pos = 0;
+            slicer_track(t, 0, n);
+            return;
+        }
+        left = t->drain_left - 1u;
     }
+    /* A new note part way through the fade picks up from the previous gain. */
+    if (t->drain_left && t->drain_left < full)
+        g0 = (g0 * (int32_t)drain_gain[t->drain_left]) >> 8;
+    if (left < full)
+        g1 = (g1 * (int32_t)drain_gain[left]) >> 8;
+    t->drain_left = (uint8_t)left;
 #else
     if (track_render(t, b, n))
         t->tail = 16;                                   /* blocks of DIST state to run out after the last voice */
@@ -1393,6 +1408,16 @@ static void mix_part1(track_t *t, uint32_t n)
         }
         t->peak = pk;
     }
+#if CLIPPER_SYNTH
+    if (!left) {
+        djf_t *f = &tflt[(uint32_t)(t - trk) % NTRK];
+        /* A later note starts from silence at the existing filter cutoff. */
+        memset(f->z, 0, sizeof f->z);
+        memset(f->remainder, 0, sizeof f->remainder);
+        f->seed = f->mode < 0 ? 15 : 0;
+        t->tail = 0;
+    }
+#endif
 }
 
 /* Clipper 0.3: a sound fading out after a change renders, mixes and sends with its own values (voice.c

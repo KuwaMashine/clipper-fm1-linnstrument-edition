@@ -6,7 +6,7 @@
 #define UI_SMALL                                   /* (gfx.c: minsize on the device; a test alone: nothing) */
 #endif
 #ifndef FELUCCA_VERSION
-#define FELUCCA_VERSION "CLIPPER 1.3.1FX2"  /* track-filter fix and progressive MPE velocity accent */
+#define FELUCCA_VERSION "CLIPPER 1.3.1FX3"  /* finish a part's residual audio before idling */
 #endif
 static void project_save(uint32_t slot);
 static void arrangement_save(void);
